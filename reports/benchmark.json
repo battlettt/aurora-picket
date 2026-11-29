@@ -1,0 +1,186 @@
+{
+  "generated": "2026-11-29",
+  "classifier": {
+    "test_windows": 320,
+    "accuracy": 0.95,
+    "temperature": 1.031,
+    "ece_raw": 0.0279,
+    "ece_calibrated": 0.0239,
+    "reliability": [
+      {
+        "bin": "0.4-0.5",
+        "n": 3,
+        "confidence": 0.47954410609145565,
+        "accuracy": 0.3333333333333333
+      },
+      {
+        "bin": "0.5-0.6",
+        "n": 4,
+        "confidence": 0.5159038095349509,
+        "accuracy": 0.5
+      },
+      {
+        "bin": "0.6-0.7",
+        "n": 9,
+        "confidence": 0.6416977333230132,
+        "accuracy": 0.8888888888888888
+      },
+      {
+        "bin": "0.7-0.8",
+        "n": 8,
+        "confidence": 0.7776050526879439,
+        "accuracy": 0.625
+      },
+      {
+        "bin": "0.8-0.9",
+        "n": 11,
+        "confidence": 0.8656642425196164,
+        "accuracy": 0.7272727272727273
+      },
+      {
+        "bin": "0.9-1.0",
+        "n": 285,
+        "confidence": 0.9901212626160548,
+        "accuracy": 0.9824561403508771
+      }
+    ],
+    "ood_auroc": 0.9973,
+    "ood_detect_rate_at_threshold": 0.887,
+    "ood_false_positive_rate": 0.003,
+    "per_class_recall": {
+      "ambient": 0.942,
+      "vessel": 0.903,
+      "ice": 0.962,
+      "biologic": 0.988
+    }
+  },
+  "scenarios": {
+    "hours_simulated": 21.0,
+    "trustfuse": {
+      "dark": {
+        "episodes": 10,
+        "detected": 10,
+        "recall": 1.0,
+        "median_latency_s": 1012.5,
+        "false_alerts": 0,
+        "false_alerts_per_hour": 0.0
+      },
+      "ghost": {
+        "episodes": 5,
+        "detected": 5,
+        "recall": 1.0,
+        "median_latency_s": 105.0,
+        "false_alerts": 0,
+        "false_alerts_per_hour": 0.0
+      },
+      "spoofed_track": {
+        "episodes": 5,
+        "detected": 5,
+        "recall": 1.0,
+        "median_latency_s": 0.0,
+        "false_alerts": 0,
+        "false_alerts_per_hour": 0.0
+      },
+      "gnss_jam": {
+        "episodes": 5,
+        "detected": 5,
+        "recall": 1.0,
+        "median_latency_s": 45.0,
+        "false_alerts": 0,
+        "false_alerts_per_hour": 0.0
+      },
+      "gnss_spoof": {
+        "episodes": 5,
+        "detected": 5,
+        "recall": 1.0,
+        "median_latency_s": 15.0,
+        "false_alerts": 0,
+        "false_alerts_per_hour": 0.0
+      },
+      "unknown": {
+        "episodes": 8,
+        "detected": 6,
+        "recall": 0.75,
+        "median_latency_s": 105.0,
+        "false_alerts": 1,
+        "false_alerts_per_hour": 0.048
+      }
+    },
+    "naive_baseline": {
+      "dark": {
+        "episodes": 10,
+        "detected": 10,
+        "recall": 1.0,
+        "median_latency_s": 217.5,
+        "false_alerts": 40,
+        "false_alerts_per_hour": 1.905
+      },
+      "sensor_fault_reported": 0.0
+    },
+    "sensor_faults": {
+      "fault_steps": 296,
+      "reported_fraction": 1.0,
+      "dark_vessel_during_fault_steps": 296,
+      "flagged_blind_fraction": 1.0
+    },
+    "telemetry_max_frame_bytes": 58,
+    "telemetry_limit_bytes": 340
+  },
+  "power": {
+    "presets": [
+      {
+        "config": "demo",
+        "lifepo4_wh": 76.8,
+        "primary_wh": 0.0,
+        "solar_w": 20.0,
+        "wind_w": 0.0,
+        "insulation_r_k_per_w": 2.5,
+        "outage_days_mean": 198.5,
+        "listening_coverage": 0.419,
+        "first_outage_day": 26,
+        "min_box_temp_c": -48.6,
+        "primary_used_wh": 0
+      },
+      {
+        "config": "field",
+        "lifepo4_wh": 1280,
+        "primary_wh": 0.0,
+        "solar_w": 100,
+        "wind_w": 0.0,
+        "insulation_r_k_per_w": 8.0,
+        "outage_days_mean": 84.7,
+        "listening_coverage": 0.715,
+        "first_outage_day": 89,
+        "min_box_temp_c": -44.8,
+        "primary_used_wh": 0
+      },
+      {
+        "config": "field_wind",
+        "lifepo4_wh": 1280,
+        "primary_wh": 0.0,
+        "solar_w": 100,
+        "wind_w": 100,
+        "insulation_r_k_per_w": 8.0,
+        "outage_days_mean": 66.3,
+        "listening_coverage": 0.765,
+        "first_outage_day": 99,
+        "min_box_temp_c": -44.8,
+        "primary_used_wh": 0
+      },
+      {
+        "config": "field_hybrid",
+        "lifepo4_wh": 1280,
+        "primary_wh": 4800,
+        "solar_w": 100,
+        "wind_w": 0.0,
+        "insulation_r_k_per_w": 8.0,
+        "outage_days_mean": 0.0,
+        "listening_coverage": 0.763,
+        "first_outage_day": null,
+        "min_box_temp_c": -16.3,
+        "primary_used_wh": 3888
+      }
+    ],
+    "min_primary_wh_for_zero_outage_field": 4230
+  }
+}

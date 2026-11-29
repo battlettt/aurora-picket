@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northern Operations Centre</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1014; --panel:#111a20; --panel2:#0e161b; --line:#1f2c35; --ink:#d8e3ea; --dim:#7f93a1;
+  --ice:#8fd3ff; --ok:#5fd38d; --warn:#f2b84b; --bad:#ff6b5e; --violet:#b69cff;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sans:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0f171d,#0b1014)}
+.brand{font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ice)}
+.brand small{display:block;color:var(--dim);letter-spacing:.06em;font-weight:400;text-transform:none;font-family:var(--sans)}
+.stat{font:12px var(--mono);color:var(--dim)} .stat b{color:var(--ink);font-weight:500}
+.chip{font:600 11px var(--mono);padding:3px 8px;border-radius:3px;border:1px solid var(--line);letter-spacing:.06em}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);grid-template-rows:auto auto;gap:12px;padding:12px 16px 20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:0}
+.panel h2{margin:0;padding:9px 12px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+#map{height:460px;border-radius:0 0 6px 6px;background:#0a1116}
+.alerts{max-height:520px;overflow:auto;padding:8px}
+.alert{border:1px solid var(--line);border-left:3px solid var(--warn);background:var(--panel2);border-radius:4px;padding:9px 10px;margin-bottom:8px}
+.alert .k{font:600 11px var(--mono);letter-spacing:.08em}
+.alert .s{margin:3px 0 6px}
+.alert ul{margin:0;padding-left:16px;color:var(--dim);font-size:12.5px}
+.alert .meta{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--dim);margin-top:6px}
+.conf{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}.conf i{display:block;height:100%}
+.empty{color:var(--dim);padding:16px;font-size:13px}
+.trust{padding:10px 12px;display:grid;gap:10px}
+.trow .top{display:flex;justify-content:space-between;font:12px var(--mono)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:5px 0 3px;overflow:hidden}.bar i{display:block;height:100%;transition:width .4s}
+.trow .why{font-size:12px;color:var(--dim);min-height:1em}
+.acoustic{padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px}
+canvas{width:100%;height:170px;display:block;border:1px solid var(--line);border-radius:3px;background:#05080a;image-rendering:pixelated}
+.probs div{display:grid;grid-template-columns:70px 1fr 38px;gap:6px;align-items:center;font:12px var(--mono);margin-bottom:6px}
+.probs .bar{margin:0}
+.kv{font:12px var(--mono);color:var(--dim);margin-top:10px;display:grid;gap:3px}.kv b{color:var(--ink);font-weight:500}
+.log{max-height:220px;overflow:auto;font:12px var(--mono);padding:6px 12px}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line);color:var(--dim)}.log b{font-weight:600}
+.truth{font:11px var(--mono);color:var(--dim);padding:8px 12px}
+.truth span{margin-right:12px}.truth .on{color:var(--violet)}
+.legend{font:11px var(--mono);color:var(--dim);padding:6px 12px;display:flex;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line)}
+.leaflet-container{font-family:var(--sans);background:#0a1116}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightness(.8) contrast(.95) saturate(.35)}
+.leaflet-tooltip{background:#0e161b;color:var(--ink);border:1px solid var(--line);font:11px var(--mono)}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}#map{height:340px}.acoustic{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Aurora Picket<small>Northern Operations Centre</small></div>
+  <div class="stat">NODE <b id="h-node">-</b></div>
+  <div class="stat">POS <b id="h-pos">-</b></div>
+  <div class="stat">ICE <b id="h-ice">-</b></div>
+  <div class="stat">T+ <b id="h-time">-</b></div>
+  <div class="stat">POWER <b id="h-power">-</b></div>
+  <span class="chip" id="h-mode">-</span>
+  <span class="chip" id="h-src">-</span>
+</header>
+
+<div class="grid">
+  <section class="panel">
+    <h2><span>Situation</span><span id="contact-line"></span></h2>
+    <div id="map"></div>
+    <div class="legend">
+      <span>&#9671; picket</span><span style="color:var(--ice)">- - AIS radio range</span>
+      <span style="color:var(--dim)">-- acoustic range</span><span style="color:var(--warn)">&#9711; acoustic contact (range only)</span>
+      <span style="color:var(--ok)">&#9679; trusted AIS</span><span style="color:var(--bad)">&#9679; distrusted AIS</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span>Active alerts</span><span id="alert-count"></span></h2>
+    <div class="alerts" id="alerts"><div class="empty">Waiting for the node.</div></div>
+  </section>
+
+  <section class="panel">
+    <h2><span>Acoustic</span><span id="ac-line"></span></h2>
+    <div class="acoustic">
+      <div><canvas id="wf" width="120" height="48"></canvas>
+        <div class="kv" style="grid-template-columns:repeat(3,auto);justify-content:space-between">
+          <span>20 Hz</span><span>waterfall, newest at right</span><span>8 kHz</span></div></div>
+      <div>
+        <div class="probs" id="probs"></div>
+        <div class="kv" id="ackv"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span>Trust</span><span>is each sensor fit to believe?</span></h2>
+    <div class="trust" id="trust"></div>
+    <h2 style="border-top:1px solid var(--line)"><span>Alert log</span></h2>
+    <div class="log" id="log"></div>
+    <div class="truth" id="truth"></div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const COLORS={DARK_VESSEL:'var(--bad)',GHOST_AIS:'var(--bad)',SPOOFED_TRACK:'var(--bad)',BLIND:'var(--violet)',
+  SENSOR_DEGRADED:'var(--warn)',UNKNOWN_SOUND:'var(--ice)',GNSS_INTERFERENCE:'var(--warn)'};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const $=id=>document.getElementById(id);
+const fmtT=t=>{t=Math.floor(t);const h=String(Math.floor(t/3600)).padStart(2,'0'),m=String(Math.floor(t/60)%60).padStart(2,'0'),s=String(t%60).padStart(2,'0');return `${h}:${m}:${s}`};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const scoreColor=s=>s>0.8?css('--ok'):s>0.4?css('--warn'):css('--bad');
+
+let map=null, layer=null, centred=false;
+function initMap(lat,lon){
+  if(typeof L==='undefined'){ $('map').innerHTML='<div class="empty">Map library offline. Alerts and trust still update.</div>'; return; }
+  map=L.map('map',{zoomControl:true,attributionControl:true}).setView([lat,lon],9);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14,
+    attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+}
+function drawMap(d){
+  const n=d.node; if(!n) return;
+  if(!map) initMap(n.lat,n.lon); if(!map) return;
+  layer.clearLayers();
+  const a=d.assessment, r=d.ranges;
+  L.circle([n.lat,n.lon],{radius:r.ais_radio_km*1000,color:css('--ice'),weight:1,dashArray:'6 6',fill:false,opacity:.6}).addTo(layer);
+  L.circle([n.lat,n.lon],{radius:r.acoustic_km*1000,color:css('--dim'),weight:1,dashArray:'2 4',fill:false,opacity:.7}).addTo(layer);
+  const c=a.contact;
+  if(c.declared && c.range_max_km){
+    const dark=a.alerts.some(x=>x.kind==='DARK_VESSEL');
+    const col=dark?css('--bad'):css('--warn');
+    L.circle([n.lat,n.lon],{radius:c.range_max_km*1000,color:col,weight:1,fillColor:col,fillOpacity:.10}).addTo(layer);
+    L.circle([n.lat,n.lon],{radius:Math.max(c.range_min_km,0.05)*1000,color:col,weight:1,fillColor:css('--bg'),fillOpacity:.55}).addTo(layer);
+  }
+  for(const t of a.tracks){
+    const col=t.trust>=0.7?css('--ok'):t.trust>=0.5?css('--warn'):css('--bad');
+    const m=L.circleMarker([t.lat,t.lon],{radius:6,color:col,fillColor:col,fillOpacity:.8,weight:1}).addTo(layer);
+    const rad=(t.cog||0)*Math.PI/180, len=0.02;
+    L.polyline([[t.lat,t.lon],[t.lat+len*Math.cos(rad),t.lon+len*Math.sin(rad)/Math.cos(t.lat*Math.PI/180)]],{color:col,weight:2}).addTo(layer);
+    m.bindTooltip(`${esc(t.name||t.mmsi)}<br>${t.sog.toFixed(1)} kn, ${t.range_km.toFixed(1)} km, trust ${t.trust.toFixed(2)}${t.flags.length?'<br>'+t.flags.map(esc).join('<br>'):''}`);
+  }
+  L.marker([n.lat,n.lon],{icon:L.divIcon({className:'',html:`<div style="width:14px;height:14px;transform:rotate(45deg);border:2px solid ${css('--ice')};background:${css('--bg')}"></div>`,iconSize:[14,14],iconAnchor:[7,7]})}).addTo(layer);
+}
+
+function drawAlerts(a){
+  const list=[...a.alerts].sort((x,y)=>y.confidence-x.confidence);
+  $('alert-count').textContent=list.length?`${list.length} active`:'clear';
+  if(!list.length){ $('alerts').innerHTML='<div class="empty">No active alerts. Every sensor that reports "clear" is also shown as trustworthy on the right.</div>'; return; }
+  $('alerts').innerHTML=list.map(x=>{
+    const col=COLORS[x.kind]||'var(--warn)';
+    return `<div class="alert" style="border-left-color:${col}">
+      <div class="k" style="color:${col}">${x.kind.replace(/_/g,' ')}</div>
+      <div class="s">${esc(x.summary)}</div>
+      <ul>${x.evidence.map(e=>`<li><b>${esc(e.source)}</b>: ${esc(e.detail)}</li>`).join('')}</ul>
+      <div class="conf"><i style="width:${(x.confidence*100).toFixed(0)}%;background:${col}"></i></div>
+      <div class="meta"><span>confidence ${(x.confidence*100).toFixed(0)}%</span><span>since T+${fmtT(x.t_first)}</span></div>
+    </div>`}).join('');
+}
+
+function drawTrust(tr){
+  const rows=[['Hydrophone',tr.hydrophone.score,tr.hydrophone.state,tr.hydrophone.reasons],
+    ['AIS receiver',tr.ais.score,tr.ais.state,tr.ais.reasons],
+    ['GNSS',tr.gnss.score,tr.gnss.state,tr.gnss.reasons],
+    ['Model novelty',tr.model.ood?0.2:1,tr.model.ood?'UNKNOWN INPUT':'IN DISTRIBUTION',[`novelty score ${tr.model.ood_score}`]]];
+  $('trust').innerHTML=rows.map(([n,s,st,why])=>`<div class="trow"><div class="top"><span>${n}</span><span style="color:${scoreColor(s)}">${esc(st)} ${(s*100).toFixed(0)}%</span></div>
+    <div class="bar"><i style="width:${(s*100).toFixed(0)}%;background:${scoreColor(s)}"></i></div><div class="why">${esc((why||[])[0]||'')}</div></div>`).join('');
+}
+
+function drawAcoustic(d){
+  const ac=d.assessment.acoustic, cv=$('wf'), ctx=cv.getContext('2d');
+  const rows=d.waterfall; cv.width=Math.max(rows.length,1); cv.height=48;
+  const img=ctx.createImageData(cv.width,cv.height);
+  let lo=Infinity,hi=-Infinity; for(const r of rows) for(const v of r){ if(v<lo)lo=v; if(v>hi)hi=v; }
+  rows.forEach((r,x)=>r.forEach((v,y)=>{
+    const k=Math.max(0,Math.min(1,(v-lo)/((hi-lo)||1))); const i=((47-y)*cv.width+x)*4;
+    img.data[i]=Math.round(255*Math.pow(k,2.2)); img.data[i+1]=Math.round(220*Math.pow(k,1.2)); img.data[i+2]=Math.round(90+150*k); img.data[i+3]=255;
+  }));
+  ctx.putImageData(img,0,0);
+  $('probs').innerHTML=Object.entries(ac.probs).map(([k,v])=>`<div><span>${k}</span><div class="bar"><i style="width:${(v*100).toFixed(0)}%;background:${k==='vessel'?css('--warn'):css('--ice')}"></i></div><span>${(v*100).toFixed(0)}%</span></div>`).join('');
+  $('ackv').innerHTML=`<span>level <b>${ac.spl_db} dB</b> re 1 uPa</span><span>ambient <b>${ac.ambient_db} dB</b></span><span>blade rate <b>${ac.blade_rate_hz} Hz</b></span>`;
+  $('ac-line').textContent=ac.label.toUpperCase();
+  const c=d.assessment.contact;
+  $('contact-line').textContent=c.declared?(`contact ${c.range_min_km.toFixed(1)}-${c.range_max_km.toFixed(1)} km`+(c.correlated_name?` = ${c.correlated_name}`:'')):'no acoustic contact';
+}
+
+function drawHeader(d){
+  const n=d.node,p=d.power,a=d.assessment;
+  $('h-node').textContent=`#${n.id}`; $('h-pos').textContent=`${n.lat.toFixed(3)}, ${n.lon.toFixed(3)}`;
+  $('h-ice').textContent=n.ice||'-'; $('h-time').textContent=fmtT(a.t);
+  $('h-power').textContent=`${Math.round(p.soc*100)}%  box ${p.temp_c.toFixed(0)} C${p.heater?'  heater':''}`;
+  const m=$('h-mode'); m.textContent=p.mode; m.style.color=p.mode==='FULL'?css('--ok'):css('--warn');
+  $('h-src').textContent=d.scenario==='live'?'LIVE':`SIM ${d.scenario} x${d.speed}`;
+}
+
+function drawLog(d){
+  $('log').innerHTML=d.log.length?d.log.map(l=>`<div>T+${fmtT(l.t)} <b style="color:${COLORS[l.kind]||'var(--warn)'}">${l.kind}</b> ${esc(l.summary)}</div>`).join(''):'<div>No alerts yet.</div>';
+  const t=d.truth;
+  $('truth').innerHTML=t?'GROUND TRUTH (sim only): '+[['dark vessel',t.dark_audible],['ghost AIS',t.ghost],['AIS jump',t.ais_jump],['GNSS jam',t.gnss_jam],['GNSS spoof',t.gnss_spoof],['unknown',t.unknown],['sensor fault',!!t.fault]].map(([k,v])=>`<span class="${v?'on':''}">${v?'&#9632;':'&#9633;'} ${k}</span>`).join(''):'';
+}
+
+async function tick(){
+  try{
+    const d=await (await fetch('/api/state',{cache:'no-store'})).json();
+    if(d.assessment){ drawHeader(d); drawMap(d); drawAlerts(d.assessment); drawTrust(d.assessment.trust); drawAcoustic(d); drawLog(d); }
+  }catch(e){}
+  setTimeout(tick,700);
+}
+tick();
+</script>
+</body>
+</html>

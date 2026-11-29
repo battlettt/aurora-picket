@@ -1,0 +1,28 @@
+[project]
+name = "aurora-picket"
+version = "0.1.0"
+description = "Arctic under-ice sensor node with TrustFuse, sensor fusion that knows when it is wrong"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+pi = ["sounddevice>=0.4", "pyserial>=3.5", "smbus2>=0.4", "gpiozero>=2.0"]
+onc = ["onc>=2.0"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+aurora = "aurora.cli:main"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["aurora*"]
+
+[tool.setuptools.package-data]
+"aurora.ops" = ["static/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::RuntimeWarning"]
