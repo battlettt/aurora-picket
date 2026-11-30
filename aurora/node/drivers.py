@@ -4,7 +4,7 @@ and tests run on a laptop with none of them installed.
   Hydrophone   24-bit USB audio interface (sounddevice). One channel is
                enough at 24 bits; --dual-gain uses a second, low-gain
                channel for 16-bit interfaces.
-  Self-test    piezo disc driven by a GPIO through a MOSFET (gpiozero PWM)
+  Self-test    piezo disc driven by GPIO18 PWM through a PAM8302 amplifier (gpiozero)
   AIS          AIS-catcher on the same Pi sends NMEA to UDP 10110
   GNSS         u-blox NEO-M9N on USB serial: NMEA + polled UBX-MON-RF (pyserial)
   Temperature  DS18B20 probes on 1-Wire (Linux sysfs)

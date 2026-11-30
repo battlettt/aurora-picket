@@ -21,7 +21,7 @@ found 2026-11-29. Check before you buy.
 | 7 | **SparkFun NEO-M9N GPS breakout, SMA** (GPS-17285) + active GNSS antenna | GNSS fix plus the jamming and spoofing data (UBX-MON-RF) | 110 + 25 |
 | 8 | 3 x DS18B20 waterproof temperature probes + 4.7 kOhm resistor | air, battery box and electronics temperatures | 15 |
 | 9 | INA219 current/voltage breakout | battery state for the power manager | 10 |
-| 10 | 35 mm piezo disc + PAM8302 2.5 W amplifier board | the **active self-test pinger** that tells the node when the hydrophone is iced | 12 |
+| 10 | 35 mm piezo disc + PAM8302 2.5 W amplifier board, plus 10 kOhm, 1 kOhm and 10 Ohm resistors and a 1 uF capacitor | the **active self-test pinger** that tells the node when the hydrophone is iced | 12 |
 | 11 | Jumper wires, breadboard, 2-pin Wago connectors, heat-shrink | wiring | 25 |
 
 **Core total: about CAD 850 with the H2a, or about 540 with the DIY hydrophone.**
@@ -59,7 +59,7 @@ found 2026-11-29. Check before you buy.
 | DS18B20 data (all 3 in parallel) | GPIO4 (pin 7), 4.7 kOhm to 3.3 V | enable 1-Wire: `dtoverlay=w1-gpio` |
 | INA219 SDA / SCL | GPIO2 (pin 3) / GPIO3 (pin 5) | shunt in the battery negative or positive lead |
 | Heater MOSFET gate | GPIO23 (pin 16) | heater 12 V via fuse and thermal cut-off |
-| PAM8302 input | GPIO18 (pin 12, hardware PWM) via 10 kOhm + 100 nF | amp output to the piezo disc |
+| PAM8302 input | GPIO18 (pin 12) through a 10 kOhm / 1 kOhm divider, then a 1 uF capacitor to A+; A- to GND | the divider drops the 3.3 V square wave to about 0.3 V so the amp does not clip; the capacitor blocks DC. Do not use an RC low-pass here: 10 kOhm with 100 nF cuts off at about 160 Hz and would remove the 6.2 kHz tone. Amp output to the piezo through a 10 Ohm resistor |
 | Piezo disc | epoxied 10 cm from the hydrophone tip, same housing or clamp | must sit in the water with the hydrophone |
 | RockBLOCK (optional) TX / RX | GPIO15 RXD (pin 10) / GPIO14 TXD (pin 8) | 5 V supply that can deliver 450 mA bursts |
 | Battery + | 5 A fuse, then charge controller load terminals, then buck converter to Pi | |
