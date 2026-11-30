@@ -34,7 +34,7 @@ found 2026-11-29. Check before you buy.
 | 13 | 20 W 12 V solar panel + LiFePO4-capable charge controller (Victron SmartSolar 75/10 or a basic PWM unit) | harvest; the Victron also logs | 60 + 30-110 |
 | 14 | 12 V to 5 V 5 A buck converter | powers the Pi 5 from the battery | 20 |
 | 15 | 12 V 10 W silicone heater pad + logic-level MOSFET module (e.g. AOD4184) + 2 A fuse + 50 C thermal cut-off | keeps the battery dischargeable | 30 |
-| 16 | IP67 ABS enclosure (~250 x 200 x 120 mm), PG7/PG9 cable glands, 50 mm XPS foam board | box-in-a-box insulation | 70 |
+| 16 | IP67 enclosure (about 400 x 300 x 170 mm inside), PG7 cable glands, 2 SMA bulkheads, an IP65 panel XLR jack, an M12 breather vent, 25 mm XPS foam board | box-in-a-box insulation; 50 mm foam leaves no room in a smaller box | 120 |
 | 17 | Inline blade fuse holder (5 A) on the battery lead | do not skip this | 8 |
 
 **Power and enclosure total: about CAD 300-380.**
